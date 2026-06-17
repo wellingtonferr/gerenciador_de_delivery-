@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head><title>Detalhes do Pedido #<%= pedido.id_pedido %></title></head>
+<body>
+    <h1>Detalhes do Pedido #<%= pedido.id_pedido %></h1>
+    <p><a href="/">⬅ Voltar para a Cozinha</a></p>
+
+    <h3>Dados do Cliente</h3>
+    <p><strong>Nome:</strong> <%= pedido.nome_cliente %></p>
+    <p><strong>Telefone:</strong> <%= pedido.telefone_cliente %></p>
+    <p><strong>Endereço de Entrega:</strong> <%= pedido.endereco_entrega %></p>
+
+    <h3>Dados da Transação</h3>
+    <p><strong>Plataforma de Origem:</strong> <%= pedido.nome_plataforma %></p>
+    <p><strong>Forma de Pagamento:</strong> <%= pedido.forma_pagamento %></p>
+    <p><strong>Status Atual:</strong> <%= pedido.status_atual %></p>
+    <p><strong>Tipo de Integração:</strong> <%= pedido.pago_online ? 'Pagamento Direto no App' : 'Pagamento na Entrega (Maquininha/Dinheiro)' %></p>
+
+    <h3>Itens do Pedido</h3>
+    <ul>
+        <% itens.forEach(item => { %>
+            <li><%= item.quantidade %>x <%= item.nome %> (R$ <%= item.preco_unitario %> cada)</li>
+        <% }) %>
+    </ul>
+    <h2>Total: R$ <%= pedido.valor_total %></h2>
+
+    <hr>
+    <h3>Ação de Encerramento (Regra de Negócio)</h3>
+    <% if (pedido.status_atual === 'Entregue') { %>
+        <p style="color: green; font-weight: bold;">✅ Este pedido já foi finalizado e faturado!</p>
+    <% } else { %>
+        <% if (pedido.pago_online) { %>
+            <p style="color: #2980b9;">ℹ️ <strong>Regra do Sistema:</strong> Como o pagamento foi <strong>Online</strong>, o status mudará para Entregue assim que o motoboy confirmar no app de entrega ou o cliente der o "recebido".</p>
+            <form action="/atualizar" method="POST">
+                <input type="hidden" name="id_pedido" value="<%= pedido.id_pedido %>">
+                <input type="hidden" name="status" value="Entregue">
+                <button type="submit" style="background-color: #3498db; color: white; padding: 10px;">Simular Confirmação do Cliente (Recebido)</button>
+            </form>
+        <% } else { %>
+            <p style="color: #e67e22;">ℹ️ <strong>Regra do Sistema:</strong> Como o pagamento é na <strong>Entrega</strong>, apenas a LOJA pode dar o recebido após o motoboy retornar com o dinheiro/maquininha.</p>
+            <form action="/atualizar" method="POST">
+                <input type="hidden" name="id_pedido" value="<%= pedido.id_pedido %>">
+                <input type="hidden" name="status" value="Entregue">
+                <button type="submit" style="background-color: #e67e22; color: white; padding: 10px;">Confirmar Recebimento do Dinheiro na Loja</button>
+            </form>
+        <% } %>
+    <% } %>
+</body>
+</html>

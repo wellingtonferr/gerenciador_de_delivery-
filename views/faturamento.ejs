@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head><title>Relatório de Faturamento</title></head>
+<body>
+    <h1>Painel Gerencial - Faturamento por Plataforma</h1>
+    <p><a href="/">⬅ Voltar para a Cozinha</a></p>
+
+    <table border="1" cellpadding="10">
+        <thead>
+            <tr>
+                <th>Plataforma</th><th>Total Pedidos</th><th>Faturamento Bruto</th><th>Taxas Retidas</th><th>Receita Líquida</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% relatorio.forEach(r => { %>
+            <tr>
+                <td><%= r.Plataforma %></td>
+                <td><%= r.Total_Pedidos %></td>
+                <td>R$ <%= Number(r.Faturamento_Bruto).toFixed(2) %></td>
+                <td>R$ <%= Number(r.Total_Taxas).toFixed(2) %></td>
+                <td style="color: green; font-weight: bold;">R$ <%= Number(r.Receita_Liquida).toFixed(2) %></td>
+            </tr>
+            <% }) %>
+        </tbody>
+    </table>
+
+    <br><br>
+    <hr>
+    <h2>🔒 Fechamento de Caixa Diário</h2>
+    <form action="/faturamento/fechar" method="POST">
+        <button type="submit" style="padding: 10px 20px; font-size: 16px; background-color: #2c3e50; color: white; cursor: pointer;">
+            🧮 Executar Fechamento de Caixa Total
+        </button>
+    </form>
+
+    <% if (fechamento !== null) { %>
+        <div style="background-color: #f8f9fa; border: 2px solid #2c3e50; padding: 15px; margin-top: 20px; border-radius: 5px; width: 50%;">
+            <h3>📋 RESULTADO DO FECHAMENTO DE CAIXA</h3>
+            <p><strong>Quantidade de Pedidos Concluídos:</strong> <%= fechamento.qtd_total %></p>
+            <p><strong>Faturamento Líquido Total Arrecadado:</strong> <span style="color: green; font-weight: bold;">R$ <%= Number(fechamento.faturamento_total).toFixed(2) %></span></p>
+            <p><strong>Campeã de Vendas (Origem com Mais Pedidos):</strong> <%= fechamento.melhor_plataforma %></p>
+            
+            <h4>🏆 Ranking de Itens Mais Pedidos:</h4>
+            <ol>
+                <% fechamento.produtos_top.forEach(p => { %>
+                    <li><%= p.Produto %> (<%= p.Quantidade_Vendida %> unidades vendidas)</li>
+                <% }) %>
+            </ol>
+        </div>
+    <% } %>
+</body>
+</html>

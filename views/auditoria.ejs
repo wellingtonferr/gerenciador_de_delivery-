@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Logs de Auditoria</title>
+</head>
+<body>
+    <h1>Painel de Segurança - Auditoria do Sistema</h1>
+    <p><a href="/">⬅ Voltar para a Cozinha</a></p>
+
+    <table border="1" cellpadding="10">
+        <thead>
+            <tr>
+                <th>ID Log</th>
+                <th>Tabela Afetada</th>
+                <th>Ação Executada</th>
+                <th>Data / Hora</th>
+                <th>Detalhes da Operação</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% logs.forEach(l => { %>
+            <tr>
+                <td><%= l.id_log %></td>
+                <td><%= l.tabela_afetada %></td>
+                <td><strong><%= l.acao %></strong></td>
+                <td><%= l.data_hora %></td>
+                <td><%= l.detalhes %></td>
+            </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</body>
+</html>

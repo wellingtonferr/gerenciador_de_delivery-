@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head><title>Simulador de Pedidos Externos</title></head>
+<body>
+    <h1>✨ Simulador de Envio de Pedidos (iFood/Rappi/Site)</h1>
+    <p><a href="/">⬅ Cancelar e Voltar</a></p>
+
+    <form action="/simulador/enviar" method="POST">
+        <label>1. Escolha a Plataforma que está enviando o pedido:</label><br>
+        <select name="id_plataforma">
+            <% plataformas.forEach(p => { %>
+                <option value="<%= p.id_plataforma %>"><%= p.nome %> (Taxa: <%= p.taxa_padrao %>%)</option>
+            <% }) %>
+        </select><br><br>
+
+        <label>2. Escolha o Cliente (Simulação de API):</label><br>
+        <select name="id_cliente">
+            <% clientes.forEach(c => { %>
+                <option value="<%= c.id_cliente %>"><%= c.nome %></option>
+            <% }) %>
+        </select><br><br>
+
+        <label>3. Escolha o Produto do Cardápio:</label><br>
+        <select name="id_produto">
+            <% produtos.forEach(prod => { %>
+                <option value="<%= prod.id_produto %>"><%= prod.nome %> - R$ <%= prod.preco %></option>
+            <% }) %>
+        </select><br><br>
+
+        <label>Quantidade:</label><br>
+        <input type="number" name="quantidade" value="1" min="1" required><br><br>
+
+        <label><strong>4. Fluxo de Pagamento (Critério de Validação):</strong></label><br><br>
+        
+        <button type="submit" name="tipo_pagamento" value="online" style="background-color: #3498db; color: white; padding: 12px; font-weight: bold; cursor: pointer; border: none; margin-right: 10px;">
+            💳 Opção A: Pagamento feito DENTRO do App de Delivery
+        </button>
+
+        <button type="submit" name="tipo_pagamento" value="entrega" style="background-color: #e67e22; color: white; padding: 12px; font-weight: bold; cursor: pointer; border: none;">
+            🛵 Opção B: Pagamento DIRETO na Entrega (Motoboy)
+        </button>
+    </form>
+</body>
+</html>
