@@ -61,35 +61,40 @@ exports.exibirFaturamento = async (req, res) => {
 // PONTO 2: Executa o Fechamento de Caixa Avançado
 exports.fecharCaixa = async (req, res) => {
     try {
-        const [relatorio] = await db.query('SELECT * FROM vw_faturamento_plataforma');
-        
-        // Consultas para o fechamento "bem fechadinho"
-        const [totalGeral] = await db.query("SELECT COUNT(*) as qtd, SUM(valor_total) as bruto FROM Pedido WHERE status_atual = 'Entregue'");
-        const [rankingProdutos] = await db.query("SELECT * FROM vw_ranking_produtos LIMIT 3");
+        // 1. Puxa os dados para exibir o relatório final antes de zerar
+        const [totalGeral] = await db.query("SELECT COUNT(*) as qtd, SUM(valor_total) as bruto FROM Pedido WHERE status_atual = 'Entregue' AND caixa_fechado = FALSE");
         const [origemMaisPedidos] = await db.query("SELECT Plataforma FROM vw_faturamento_plataforma ORDER BY Total_Pedidos DESC LIMIT 1");
+        
+        // CORREÇÃO: Trazendo os 3 produtos mais vendidos para não quebrar a tela
+        const [rankingProdutos] = await db.query("SELECT * FROM vw_ranking_produtos LIMIT 3");
 
         const fechamento = {
             qtd_total: totalGeral[0].qtd || 0,
             faturamento_total: totalGeral[0].bruto || 0,
-            produtos_top: rankingProdutos,
-            melhor_plataforma: origemMaisPedidos.length > 0 ? origemMaisPedidos[0].Plataforma : 'Nenhuma'
+            melhor_plataforma: origemMaisPedidos.length > 0 ? origemMaisPedidos[0].Plataforma : 'Nenhuma',
+            produtos_top: rankingProdutos // <- Esta foi a linha que eu tinha esquecido!
         };
 
-        res.render('faturamento', { relatorio, fechamento });
+        // 2. AGORA ZERA O PAINEL DE FATURAMENTO! (Marca os pedidos como fechados)
+        await db.query("UPDATE Pedido SET caixa_fechado = TRUE WHERE status_atual = 'Entregue' AND caixa_fechado = FALSE");
+
+        // 3. Puxa o painel vazio e exibe a tela
+        const [relatorioVazio] = await db.query('SELECT * FROM vw_faturamento_plataforma');
+        res.render('faturamento', { relatorio: relatorioVazio, fechamento });
     } catch (err) {
         res.status(500).send("Erro ao fechar caixa: " + err.message);
     }
 };
-
 // PONTO 3: Telas para Simulação de Pedido
 exports.telaSimulador = async (req, res) => {
     try {
         const [plataformas] = await db.query('SELECT * FROM Plataforma');
         const [clientes] = await db.query('SELECT * FROM Cliente');
-        const [produtos] = await db.query('SELECT * FROM Produto');
+        // Ponto 1: Traz só os ativos e não excluídos
+        const [produtos] = await db.query('SELECT * FROM Produto WHERE ativo_global = 1'); 
         res.render('simulador', { plataformas, clientes, produtos });
     } catch (err) {
-        res.status(500).send("Erro ao carregar simulador: " + err.message);
+        res.status(500).send("Erro: " + err.message);
     }
 };
 
@@ -97,7 +102,12 @@ exports.processarSimulacao = async (req, res) => {
     try {
         const { id_plataforma, id_cliente, id_produto, quantidade, tipo_pagamento } = req.body;
         
-        // Regra dos botões: Se for "online", pago_online = true. Se for "entrega", pago_online = false.
+        // PONTO 1: Verifica se o produto foi pausado NAQUELA plataforma!
+        const [vinculo] = await db.query('SELECT ativo_na_plataforma FROM Produto_Plataforma WHERE id_produto = ? AND id_plataforma = ?', [id_produto, id_plataforma]);
+        if (!vinculo.length || vinculo[0].ativo_na_plataforma === 0) {
+            return res.send(`<h2>❌ Erro: Este produto está pausado para venda neste Aplicativo de Delivery!</h2><p><a href="/simulador">Voltar e escolher outro</a></p>`);
+        }
+
         const pago_online = (tipo_pagamento === 'online') ? 1 : 0;
         const forma_pagamento = (tipo_pagamento === 'online') ? 'Pago no App' : 'Pagar na Entrega';
 

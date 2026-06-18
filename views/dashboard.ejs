@@ -1,35 +1,212 @@
 <!DOCTYPE html>
-<html>
-<body>
-    <p>Olá, <strong><%= usuario.nome %></strong> (<%= usuario.nome_perfil %>) | <a href="/logout">Sair</a></p>
-    <p>
-        <a href="/simulador" style="background-color: #2ecc71; color: white; padding: 5px 10px; text-decoration: none; border-radius: 3px;">✨ Simular Novo Pedido</a> | 
-        <a href="/faturamento">Ver Faturamento</a> | 
-        <a href="/auditoria">Ver Auditoria</a>
-    </p>
-    <h1>Painel de Cozinha (Apenas Pedidos Operacionais)</h1>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Cozinha - Delivery</title>
     
-    <table border="1" cellpadding="8">
-        <tr>
-            <th>Pedido (Clique para ver Cliente)</th><th>Origem</th><th>Status Atual</th><th>Mudar Status</th>
-        </tr>
-        <% pedidos.forEach(p => { %>
-        <tr>
-            <td><a href="/pedido/detalhes/<%= p.Numero_Pedido %>">🔎 Ver Pedido #<%= p.Numero_Pedido %></a></td>
-            <td><%= p.Origem %></td>
-            <td><strong><%= p.Status %></strong></td>
-            <td>
-                <form action="/atualizar" method="POST">
-                    <input type="hidden" name="id_pedido" value="<%= p.Numero_Pedido %>">
-                    <select name="status">
-                        <option value="Preparando">Preparando</option>
-                        <option value="Entregue">Entregue</option>
-                    </select>
-                    <button type="submit">Atualizar</button>
-                </form>
-            </td>
-        </tr>
-        <% }) %>
-    </table>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* Cores de fundo baseadas na sua imagem */
+        body {
+            background-color: #1F1D2B; /* Fundo principal escuro */
+            color: #FFFFFF;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Configuração da Barra Lateral (Sidebar) */
+        .sidebar {
+            background-color: #1F1D2B;
+            width: 250px;
+            min-height: 100vh;
+            padding: 20px;
+            border-right: 1px solid #393C49;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+
+        .sidebar-logo {
+            color: #EA7C69; /* Cor laranja principal do design */
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 40px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-link-custom {
+            color: #ABBBC2;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: block;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link-custom:hover, .nav-link-custom.active {
+            background-color: rgba(234, 124, 105, 0.2);
+            color: #EA7C69;
+        }
+
+        /* Área principal de conteúdo */
+        .main-content {
+            margin-left: 250px; /* Empurra o conteúdo para o lado da sidebar */
+            padding: 30px;
+        }
+
+        /* Cartões e Tabela */
+        .card-dark {
+            background-color: #252836;
+            border: none;
+            border-radius: 16px;
+            color: white;
+        }
+
+        .table-dark-custom {
+            color: white;
+            width: 100%;
+        }
+
+        .table-dark-custom th {
+            color: #ABBBC2;
+            font-weight: 600;
+            padding: 15px;
+            border-bottom: 1px solid #393C49;
+        }
+
+        .table-dark-custom td {
+            padding: 15px;
+            border-bottom: 1px solid #393C49;
+            vertical-align: middle;
+        }
+
+        /* Status Badges com fundo transparente (como na imagem) */
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-block;
+        }
+        .status-pendente { background-color: rgba(255, 149, 0, 0.2); color: #FF9500; }
+        .status-preparando { background-color: rgba(107, 94, 255, 0.2); color: #6B5EFF; }
+        .status-entregue { background-color: rgba(50, 191, 132, 0.2); color: #32BF84; }
+
+        /* Estilo do Select e Botão */
+        .form-select-dark {
+            background-color: #1F1D2B;
+            color: white;
+            border: 1px solid #393C49;
+            border-radius: 8px;
+        }
+        .btn-primary-custom {
+            background-color: #EA7C69;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+        }
+        .btn-primary-custom:hover {
+            background-color: #c96452;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <a href="/" class="sidebar-logo">
+            <i class="fas fa-store me-2"></i> Central Delivery
+        </a>
+        
+        <a href="/" class="nav-link-custom active"><i class="fas fa-utensils me-3"></i> Painel Cozinha</a>
+        <a href="/simulador" class="nav-link-custom"><i class="fas fa-plus-circle me-3"></i> Simular Pedido</a>
+        <a href="/cardapio" class="nav-link-custom"><i class="fas fa-hamburger me-3"></i> Gestão de Cardápio</a>
+        <a href="/faturamento" class="nav-link-custom"><i class="fas fa-chart-pie me-3"></i> Faturamento</a>
+        <a href="/auditoria" class="nav-link-custom"><i class="fas fa-shield-alt me-3"></i> Logs de Auditoria</a>
+        
+        <div style="position: absolute; bottom: 20px; width: calc(100% - 40px);">
+            <a href="/logout" class="nav-link-custom" style="color: #e74c3c;"><i class="fas fa-sign-out-alt me-3"></i> Sair do Sistema</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="mb-1 fw-bold">Painel de Pedidos</h2>
+                <span style="color: #ABBBC2;">Gestão de Fila Operacional</span>
+            </div>
+            
+            <div class="d-flex align-items-center card-dark px-4 py-2">
+                <i class="fas fa-user-circle fs-3 me-2" style="color: #EA7C69;"></i>
+                <span class="fw-bold"><%= usuario.nome %> <small style="color: #ABBBC2; font-weight: normal;">(<%= usuario.nome_perfil %>)</small></span>
+            </div>
+        </div>
+
+        <div class="card card-dark p-4 shadow-lg">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="mb-0">Relatório Operacional (Cozinha)</h4>
+            </div>
+
+            <table class="table-dark-custom">
+                <thead>
+                    <tr>
+                        <th>Identificador</th>
+                        <th>Plataforma de Origem</th>
+                        <th>Status Atual</th>
+                        <th>Ação Operacional</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% pedidos.forEach(p => { %>
+                    <tr>
+                        <td>
+                            <a href="/pedido/detalhes/<%= p.Numero_Pedido %>" style="color: white; text-decoration: none;" class="fw-bold d-flex align-items-center">
+                                <div class="bg-dark rounded-circle d-flex justify-content-center align-items-center me-3" style="width: 40px; height: 40px; border: 1px solid #393C49;">
+                                    <i class="fas fa-receipt text-muted"></i>
+                                </div>
+                                Pedido #<%= p.Numero_Pedido %>
+                            </a>
+                        </td>
+                        
+                        <td style="color: #ABBBC2;"><i class="fas fa-mobile-alt me-2"></i> <%= p.Origem %></td>
+                        
+                        <td>
+                            <% if(p.Status === 'Pendente') { %>
+                                <span class="status-badge status-pendente"><i class="fas fa-clock me-1"></i> Pendente</span>
+                            <% } else if(p.Status === 'Preparando') { %>
+                                <span class="status-badge status-preparando"><i class="fas fa-fire me-1"></i> Preparando</span>
+                            <% } else { %>
+                                <span class="status-badge status-entregue"><i class="fas fa-check-circle me-1"></i> Entregue</span>
+                            <% } %>
+                        </td>
+                        
+                        <td>
+                            <form action="/atualizar" method="POST" class="d-flex mb-0 align-items-center">
+                                <input type="hidden" name="id_pedido" value="<%= p.Numero_Pedido %>">
+                                <select name="status" class="form-select-dark me-2 p-2">
+                                    <option value="Preparando">Preparando</option>
+                                    <option value="Entregue">Entregue</option>
+                                </select>
+                                <button type="submit" class="btn-primary-custom fw-bold">Salvar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

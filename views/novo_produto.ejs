@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novo Produto - Delivery</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #1F1D2B; color: #FFFFFF; font-family: 'Segoe UI', sans-serif; }
+        .sidebar { background-color: #1F1D2B; width: 250px; min-height: 100vh; padding: 20px; border-right: 1px solid #393C49; position: fixed; top: 0; left: 0; }
+        .sidebar-logo { color: #EA7C69; font-size: 1.5rem; font-weight: bold; margin-bottom: 40px; text-decoration: none; display: flex; align-items: center; }
+        .nav-link-custom { color: #ABBBC2; padding: 15px; border-radius: 12px; margin-bottom: 10px; display: block; text-decoration: none; font-weight: 500; }
+        .nav-link-custom:hover, .nav-link-custom.active { background-color: rgba(234, 124, 105, 0.2); color: #EA7C69; }
+        .main-content { margin-left: 250px; padding: 30px; }
+        .card-dark { background-color: #252836; border: none; border-radius: 16px; color: white; max-width: 600px; }
+        .form-control-dark { background-color: #1F1D2B; color: white; border: 1px solid #393C49; border-radius: 10px; padding: 12px; }
+        .form-control-dark:focus { background-color: #1F1D2B; color: white; border-color: #EA7C69; box-shadow: none; }
+        .btn-save { background-color: #EA7C69; color: white; border: none; border-radius: 10px; padding: 12px; font-weight: bold; width: 100%; }
+        .btn-save:hover { background-color: #c96452; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <a href="/" class="sidebar-logo"><i class="fas fa-store me-2"></i> Central Delivery</a>
+        <a href="/" class="nav-link-custom"><i class="fas fa-utensils me-3"></i> Painel Cozinha</a>
+        <a href="/simulador" class="nav-link-custom"><i class="fas fa-plus-circle me-3"></i> Simular Pedido</a>
+        <a href="/cardapio" class="nav-link-custom active"><i class="fas fa-hamburger me-3"></i> Gestão de Cardápio</a>
+        <a href="/faturamento" class="nav-link-custom"><i class="fas fa-chart-pie me-3"></i> Faturamento</a>
+        <a href="/auditoria" class="nav-link-custom"><i class="fas fa-shield-alt me-3"></i> Logs de Auditoria</a>
+    </div>
+
+    <div class="main-content">
+        <h2 class="mb-4 fw-bold">Adicionar Item ao Cardápio</h2>
+
+        <div class="card card-dark p-4 shadow-lg">
+            <form action="/cardapio/novo" method="POST" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label class="form-label text-muted fw-semibold">Nome do Item</label>
+                    <input type="text" name="nome" class="form-control form-control-dark" required placeholder="Ex: Burger de Costela">
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label text-muted fw-semibold">Descrição / Ingredientes</label>
+                    <textarea name="descricao" rows="3" class="form-control form-control-dark" required placeholder="Ex: Pão brioche, costela desfiada, queijo..."></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-muted fw-semibold">Preço de Venda (R$)</label>
+                    <input type="number" name="preco" step="0.01" min="0.10" class="form-control form-control-dark" required placeholder="0.00">
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-muted fw-semibold">Upload da Imagem do Produto</label>
+                    <input type="file" name="imagem" accept="image/*" class="form-control form-control-dark" required>
+                </div>
+
+                <button type="submit" class="btn-save shadow"><i class="fas fa-cloud-upload-alt me-2"></i> Inserir no Sistema</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
